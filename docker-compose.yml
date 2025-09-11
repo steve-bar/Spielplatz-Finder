@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:v2.10
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "80:80"
+      - "8080:8080"  # Traefik dashboard
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  nginx:
+    image: nginx:alpine
+    depends_on:
+      - symfony
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nginx.rule=Host(`api.localhost`)"
+      - "traefik.http.routers.nginx.entrypoints=web"
+
+  symfony:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - .:/var/www
+    depends_on:
+      - database
+    environment:
+      - APP_ENV=dev
+      - DATABASE_URL=postgresql://spielfinder:spielfinder@database:5432/spielfinder?serverVersion=15&charset=utf8
+
+  database:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: spielfinder
+      POSTGRES_USER: spielfinder
+      POSTGRES_PASSWORD: spielfinder
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
