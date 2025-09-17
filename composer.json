@@ -3,6 +3,7 @@
         "api-platform/core": "^4.1",
         "doctrine/doctrine-bundle": "^2.15",
         "nelmio/cors-bundle": "^2.5",
-        "friendsofsymfony/rest-bundle": "^3.8"
+        "friendsofsymfony/rest-bundle": "^3.8",
+        "lexik/jwt-authentication-bundle": "^3.1"
     }
 }
