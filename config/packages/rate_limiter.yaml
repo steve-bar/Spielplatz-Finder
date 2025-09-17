@@ -1,0 +1,10 @@
+framework:
+    rate_limiter:
+        auth_limiter:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+        api_limiter:
+            policy: 'token_bucket'
+            limit: 60
+            rate: { interval: '1 minute', amount: 60 }
