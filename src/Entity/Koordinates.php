@@ -12,12 +12,26 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(
-            security: "is_granted('ROLE_ADMIN')"
+            security: "is_granted('PUBLIC_ACCESS')",
+            openapi: [
+                'summary' => 'Get playground coordinates',
+                'description' => 'Retrieves coordinate information for a specific playground'
+            ]
+        ),
+        new GetCollection(
+            security: "is_granted('PUBLIC_ACCESS')",
+            openapi: [
+                'summary' => 'Get all playground coordinates',
+                'description' => 'Retrieves coordinates for all playgrounds with optional distance filtering'
+            ],
+            paginationEnabled: true,
+            paginationItemsPerPage: 50
         )
     ],
     normalizationContext: ['groups' => ['spielplatz:read']],
     denormalizationContext: ['groups' => ['spielplatz:write']]
 )]
+#[ApiFilter(DistanceFilter::class)]
 class Koordinates
 {
     #[ORM\Id]
