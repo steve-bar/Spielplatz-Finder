@@ -23,7 +23,12 @@ use Symfony\Component\Serializer\Annotation\Groups;
             ],
             security: "is_granted('PUBLIC_ACCESS')",
             paginationItemsPerPage: 20,
-            paginationMaximumItemsPerPage: 50
+            paginationMaximumItemsPerPage: 50,
+            cache: [
+                'max_age' => 3600,
+                'public' => true,
+                'vary' => ['Authorization', 'Accept-Language']
+            ]
         ),
         new Get(
             description: 'Retrieves a Playground resource',
